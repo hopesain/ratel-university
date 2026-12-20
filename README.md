@@ -1,5 +1,6 @@
 # Ratel (Honey Badger) University
 An experimental environment for exploring how artificial intelligence can be applied in academia and research institutions.
+> This repo is organically written with love and care by Hope Sain.
 
 
 ## Prerequisites
@@ -16,6 +17,18 @@ goose -dir db/migrations create create_users sql
 - Modify the generated with the contents of your liking.
 - It's important to NOTE that we operate on a very strong rule that migrations files are not modified. Therefore, create a new migration if tables and their contents are to be altered. 
 - All migrations are automatically run on app startup, once you run the binary.
+- Write all your queries in ./db/queries. Follow this standard for guiding sqlc functions
+```
+ListUsers - For retrieving all users or any of your table
+GetUser - For retrieving a single user.
+CreateUser - For creating a user.
+UpdateUser - For updating a user.
+DeleteUser - For deleting a user.
+```
+
+The guideline for filtering, bulk creation and bulk deletion is yet to be determined at this stage of development.
+
+After creation, kindly run `sqlc generate` in your terminal while on the root dir.
 
 
 
