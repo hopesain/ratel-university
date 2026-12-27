@@ -2,7 +2,6 @@ package main
 
 import (
 	"embed"
-	"fmt"
 	"log/slog"
 	"os"
 
@@ -18,8 +17,8 @@ import (
 var DatabaseMigrations embed.FS
 
 func main() {
-	fmt.Println("Welcome to Ratel University")
-	fmt.Println("The university where AURA is guaranteed.")
+	slog.Info("Welcome to Ratel University")
+	slog.Info("The university where AURA is guaranteed")
 
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
 	slog.SetDefault(logger)
@@ -49,9 +48,9 @@ func main() {
 
 	router.POST("/create-user", users.CreateUserHandler)
 	router.GET("/list-users", users.ListUsersHandler)
-	router.GET("/get-user", users.GetUserHandler)
-	router.PATCH("/update-user", users.UpdateUserHandler)
-	router.DELETE("/delete-user", users.DeleteUserHandler)
+	router.GET("/get-user/:id", users.GetUserHandler)
+	router.PATCH("/update-user/:id", users.UpdateUserHandler)
+	router.DELETE("/delete-user/:id", users.DeleteUserHandler)
 	router.POST("/bulk-create-users", users.BulkCreateUsersHandler)
 	router.DELETE("/bulk-delete-users", users.BulkDeleteUsersHandler)
 
