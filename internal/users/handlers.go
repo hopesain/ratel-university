@@ -13,7 +13,7 @@ import (
 // message: "resource retrieved or run successfully"
 // developer_message: "detailed summary success message to the developer"
 // data: {} "The actual data"
-// 
+//
 // FOR ERRORS
 // success: false
 // status: error codes
@@ -34,9 +34,8 @@ func ListUsersHandler(ctx *gin.Context) {
 }
 
 func GetUserHandler(ctx *gin.Context) {
-	id := ctx.Param("id")
-	message := "Get user with ID: " + id
-	ctx.String(http.StatusOK, message)
+	response := GetUserService()
+	ctx.JSON(http.StatusOK, response)
 }
 
 func UpdateUserHandler(ctx *gin.Context) {

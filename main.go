@@ -46,13 +46,13 @@ func main() {
 
 	router := gin.Default()
 
-	router.POST("/create-user", users.CreateUserHandler)
-	router.GET("/list-users", users.ListUsersHandler)
-	router.GET("/get-user/:id", users.GetUserHandler)
-	router.PATCH("/update-user/:id", users.UpdateUserHandler)
-	router.DELETE("/delete-user/:id", users.DeleteUserHandler)
-	router.POST("/bulk-create-users", users.BulkCreateUsersHandler)
-	router.DELETE("/bulk-delete-users", users.BulkDeleteUsersHandler)
+	router.POST("/users", users.CreateUserHandler)
+	router.GET("/users", users.ListUsersHandler)
+	router.GET("/users/:id", users.GetUserHandler)
+	router.PATCH("/users/:id", users.UpdateUserHandler)
+	router.DELETE("/users/:id", users.DeleteUserHandler)
+	router.POST("/users/bulk", users.BulkCreateUsersHandler)
+	router.DELETE("/users/bulk", users.BulkDeleteUsersHandler)
 
 	router.Run()
 
