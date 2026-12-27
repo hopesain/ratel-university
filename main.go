@@ -2,11 +2,12 @@ package main
 
 import (
 	"embed"
-	"fmt"
 	"log/slog"
 	"os"
 
+	"github.com/gin-gonic/gin"
 	"github.com/hopesain/ratel-university/internal/config"
+	"github.com/hopesain/ratel-university/internal/users"
 	"github.com/pressly/goose/v3"
 
 	_ "github.com/mattn/go-sqlite3"
@@ -16,8 +17,8 @@ import (
 var DatabaseMigrations embed.FS
 
 func main() {
-	fmt.Println("Welcome to Ratel University")
-	fmt.Println("The university where AURA is guaranteed.")
+	slog.Info("Welcome to Ratel University")
+	slog.Info("The university where AURA is guaranteed")
 
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
 	slog.SetDefault(logger)
@@ -43,6 +44,16 @@ func main() {
 		os.Exit(1)
 	}
 
-	
+	router := gin.Default()
+
+	router.POST("/users", users.CreateUserHandler)
+	router.GET("/users", users.ListUsersHandler)
+	router.GET("/users/:id", users.GetUserHandler)
+	router.PATCH("/users/:id", users.UpdateUserHandler)
+	router.DELETE("/users/:id", users.DeleteUserHandler)
+	router.POST("/users/bulk", users.BulkCreateUsersHandler)
+	router.DELETE("/users/bulk", users.BulkDeleteUsersHandler)
+
+	router.Run()
 
 }
