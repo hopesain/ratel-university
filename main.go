@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/hopesain/ratel-university/internal/config"
+	"github.com/hopesain/ratel-university/internal/users"
 	"github.com/pressly/goose/v3"
 
 	_ "github.com/mattn/go-sqlite3"
@@ -46,11 +47,13 @@ func main() {
 
 	router := gin.Default()
 
-	router.GET("pong", func(ctx *gin.Context) {
-		ctx.JSON(200, gin.H{
-			"message": "pong",
-		})
-	})
+	router.POST("/create-user", users.CreateUserHandler)
+	router.GET("/list-users", users.ListUsersHandler)
+	router.GET("/get-user", users.GetUserHandler)
+	router.PATCH("/update-user", users.UpdateUserHandler)
+	router.DELETE("/delete-user", users.DeleteUserHandler)
+	router.POST("/bulk-create-users", users.BulkCreateUsersHandler)
+	router.DELETE("/bulk-delete-users", users.BulkDeleteUsersHandler)
 
 	router.Run()
 
