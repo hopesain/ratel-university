@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/gin-gonic/gin"
 	"github.com/hopesain/ratel-university/internal/config"
 	"github.com/pressly/goose/v3"
 
@@ -43,6 +44,14 @@ func main() {
 		os.Exit(1)
 	}
 
-	
+	router := gin.Default()
+
+	router.GET("pong", func(ctx *gin.Context) {
+		ctx.JSON(200, gin.H{
+			"message": "pong",
+		})
+	})
+
+	router.Run()
 
 }
