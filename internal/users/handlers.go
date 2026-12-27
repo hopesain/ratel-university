@@ -28,9 +28,8 @@ func CreateUserHandler(ctx *gin.Context) {
 }
 
 func ListUsersHandler(ctx *gin.Context) {
-	ctx.JSON(http.StatusOK, gin.H{
-		"method": "list users handler",
-	})
+	response := ListUsersService()
+	ctx.JSON(http.StatusOK, response)
 }
 
 func GetUserHandler(ctx *gin.Context) {
