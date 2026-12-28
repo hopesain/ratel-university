@@ -6,20 +6,16 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Standard Responses
-// FOR SUCCESS
-// success: true
-// status: 200 or 201
-// message: "resource retrieved or run successfully"
-// developer_message: "detailed summary success message to the developer"
-// data: {} "The actual data"
-//
-// FOR ERRORS
-// success: false
-// status: error codes
-// message: "failed to retrieve or run a resource"
-// developer_message: "detailed summary error message to the developer"
-// error: {}
+type UsersHandler struct {
+	usersService *UsersService
+}
+
+func NewUsersHandler(usersService *UsersService) *UsersHandler {
+	return &UsersHandler{
+		usersService: usersService,
+	}
+}
+
 type Error struct {
 	Success          bool   `json:"success"`
 	Code             string `json:"code"`
@@ -27,10 +23,10 @@ type Error struct {
 	DeveloperMessage string `json:"developer_message"`
 }
 
-func CreateUserHandler(ctx *gin.Context) {
-	var postRequest CreateUserRequest
+func (u *UsersHandler) CreateUserHandler(ctx *gin.Context) {
+	var request CreateUserRequest
 
-	if err := ctx.ShouldBindJSON(&postRequest); err != nil {
+	if err := ctx.ShouldBindJSON(&request); err != nil {
 		developerMessage := err.Error()
 		ctx.JSON(http.StatusBadRequest, Error{
 			Success:          false,
@@ -41,7 +37,49 @@ func CreateUserHandler(ctx *gin.Context) {
 		return
 	}
 
-	response := CreateUserService(postRequest)
+	user, err := u.usersService.CreateUserService(ctx.Request.Context(), request)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, Error{
+			Success:          false,
+			Code:             "INTERNAL_SERVER_ERROR",
+			Message:          "failed to create user",
+			DeveloperMessage: err.Error(),
+		})
+		return
+	}
+
+	var email string
+	var lastLoginAt string
+	var deletedAt string
+
+	if user.Email != nil {
+		email = *user.Email
+	}
+
+	if user.LastLoginAt != nil {
+		lastLoginAt = *user.LastLoginAt
+	}
+
+	if user.DeletedAt != nil {
+		deletedAt = *user.DeletedAt
+	}
+
+	response := CreateUserResponse{
+		Success: true,
+		Message: "user created successfully",
+		Data: User{
+			FirstName:    user.FirstName,
+			LastName:     user.LastName,
+			Username:     user.Username,
+			Email:        email,
+			MobileNumber: user.MobileNumber,
+			IsActive:     user.IsActive,
+			LastLoginAt:  lastLoginAt,
+			CreatedAt:    user.CreatedAt,
+			UpdatedAt:    user.UpdatedAt,
+			DeletedAt:    deletedAt,
+		},
+	}
 
 	ctx.JSON(http.StatusCreated, response)
 

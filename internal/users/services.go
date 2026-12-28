@@ -1,18 +1,46 @@
 package users
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/hopesain/ratel-university/internal/database/dbsqlc"
+	"golang.org/x/crypto/bcrypt"
 )
 
-func CreateUserService(data CreateUserRequest) CreateUserResponse {
-	dbsqlc.CreateUserParams{}
-	dbsqlc.cre
-	return CreateUserResponse{
-		Success: true,
-		Message: "user created successfully",
+type UsersService struct {
+	queries *dbsqlc.Queries
+}
+
+func NewUsersServices(queries *dbsqlc.Queries) *UsersService {
+	return &UsersService{
+		queries: queries,
 	}
+}
+
+func (u *UsersService) CreateUserService(ctx context.Context, data CreateUserRequest) (dbsqlc.User, error)  {
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(data.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return dbsqlc.User{}, err
+	}
+
+	email := data.Email
+
+	params := dbsqlc.CreateUserParams{
+		FirstName: data.FirstName,
+		LastName: data.LastName,
+		Username: data.Username,
+		Email: &email,
+		Password: string(hashedPassword),
+		MobileNumber: data.MobileNumber,
+	}
+
+	user, err := u.queries.CreateUser(ctx, params)
+	if err != nil {
+		return dbsqlc.User{}, err
+	}
+
+	return user, nil
 }
 
 func ListUsersService() ListUsersResponse {
