@@ -20,11 +20,31 @@ import (
 // message: "failed to retrieve or run a resource"
 // developer_message: "detailed summary error message to the developer"
 // error: {}
+type Error struct {
+	Success          bool   `json:"success"`
+	Code             string `json:"code"`
+	Message          string `json:"message"`
+	DeveloperMessage string `json:"developer_message"`
+}
 
 func CreateUserHandler(ctx *gin.Context) {
-	ctx.JSON(http.StatusOK, gin.H{
-		"method": "Create User Handler",
-	})
+	var postRequest CreateUserRequest
+
+	if err := ctx.ShouldBindJSON(&postRequest); err != nil {
+		developerMessage := err.Error()
+		ctx.JSON(http.StatusBadRequest, Error{
+			Success:          false,
+			Code:             "BAD_REQUEST",
+			Message:          "invalid request",
+			DeveloperMessage: developerMessage,
+		})
+		return
+	}
+
+	response := CreateUserService(postRequest)
+
+	ctx.JSON(http.StatusCreated, response)
+
 }
 
 func ListUsersHandler(ctx *gin.Context) {

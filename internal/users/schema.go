@@ -15,9 +15,19 @@ type User struct {
 	DeletedAt    string `json:"deleted_at"`
 }
 
-type CreateUserRequest struct{}
+type CreateUserRequest struct {
+	FirstName    string `json:"first_name" binding:"required,min=2"`
+	LastName     string `json:"last_name" binding:"required,min=2"`
+	Username     string `json:"username" binding:"required,min=2"`
+	Email        string `json:"email" binding:"required,email"`
+	Password     string `json:"password" binding:"required,min=6"`
+	MobileNumber string `json:"mobile_number" binding:"required"`
+}
 
-type CreateUserResponse struct{}
+type CreateUserResponse struct {
+	Success bool   `json:"success"`
+	Message string `json:"message"`
+}
 
 type ListUsersResponse struct {
 	Success          bool   `json:"success"`

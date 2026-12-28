@@ -2,8 +2,11 @@ package users
 
 import "net/http"
 
-func CreateUserService() {
-
+func CreateUserService(data CreateUserRequest) CreateUserResponse {
+	return CreateUserResponse{
+		Success: true,
+		Message: "user created successfully",
+	}
 }
 
 func ListUsersService() ListUsersResponse {
