@@ -1,8 +1,14 @@
 package users
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/hopesain/ratel-university/internal/database/dbsqlc"
+)
 
 func CreateUserService(data CreateUserRequest) CreateUserResponse {
+	dbsqlc.CreateUserParams{}
+	dbsqlc.cre
 	return CreateUserResponse{
 		Success: true,
 		Message: "user created successfully",
