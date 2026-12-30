@@ -1,5 +1,7 @@
 package users
 
+import "github.com/hopesain/ratel-university/internal/database/dbsqlc"
+
 type User struct {
 	ID           int    `json:"id"`
 	FirstName    string `json:"first_name"`
@@ -13,6 +15,23 @@ type User struct {
 	CreatedAt    string `json:"created_at"`
 	UpdatedAt    string `json:"updated_at"`
 	DeletedAt    string `json:"deleted_at"`
+}
+
+func ToUser(dbUser dbsqlc.User) User {
+	return User{
+		ID:           int(dbUser.ID),
+		FirstName:    dbUser.FirstName,
+		LastName:     dbUser.LastName,
+		Username:     dbUser.Username,
+		Email:        dbUser.Email,
+		Password:     "",
+		MobileNumber: dbUser.MobileNumber,
+		IsActive:     dbUser.IsActive,
+		LastLoginAt:  dbUser.LastLoginAt,
+		CreatedAt:    dbUser.CreatedAt,
+		UpdatedAt:    dbUser.UpdatedAt,
+		DeletedAt:    dbUser.DeletedAt,
+	}
 }
 
 type CreateUserRequest struct {

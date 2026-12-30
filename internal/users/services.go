@@ -73,11 +73,15 @@ func (u *UsersService) CreateUserService(ctx context.Context, data CreateUserReq
 	return user, nil
 }
 
-func (u *UsersService) ListUsersService(ctx context.Context) ([]dbsqlc.User, error) {
-	users, err := u.queries.ListUsers(ctx)
-
+func (u *UsersService) ListUsersService(ctx context.Context) ([]User, error) {
+	dbUsers, err := u.queries.ListUsers(ctx)
 	if err != nil {
 		return nil, err
+	}
+
+	users := make([]User, 0, len(dbUsers))
+	for _, dbUser := range dbUsers {
+		users = append(users, ToUser(dbUser))
 	}
 
 	return users, nil

@@ -79,7 +79,7 @@ func (u *UsersHandler) CreateUserHandler(ctx *gin.Context) {
 }
 
 func (u *UsersHandler) ListUsersHandler(ctx *gin.Context) {
-	_, err := u.usersService.ListUsersService(ctx)
+	users, err := u.usersService.ListUsersService(ctx)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, Error{
 			Success:          false,
@@ -88,6 +88,15 @@ func (u *UsersHandler) ListUsersHandler(ctx *gin.Context) {
 		})
 		return
 	}
+
+	response := ListUsersResponse{
+		Success:          true,
+		Message:          "users retrieved successfully",
+		DeveloperMessage: "users retrieved successfully",
+		Data:             users,
+	}
+
+	ctx.JSON(http.StatusOK, response)
 
 }
 
