@@ -2,6 +2,7 @@ package users
 
 import (
 	"context"
+	"log/slog"
 	"net/http"
 
 	"github.com/hopesain/ratel-university/internal/database/dbsqlc"
@@ -18,7 +19,7 @@ func NewUsersServices(queries *dbsqlc.Queries) *UsersService {
 	}
 }
 
-func (u *UsersService) CreateUserService(ctx context.Context, data CreateUserRequest) (dbsqlc.User, error)  {
+func (u *UsersService) CreateUserService(ctx context.Context, data CreateUserRequest) (dbsqlc.User, error) {
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(data.Password), bcrypt.DefaultCost)
 	if err != nil {
 		return dbsqlc.User{}, err
@@ -27,16 +28,17 @@ func (u *UsersService) CreateUserService(ctx context.Context, data CreateUserReq
 	email := data.Email
 
 	params := dbsqlc.CreateUserParams{
-		FirstName: data.FirstName,
-		LastName: data.LastName,
-		Username: data.Username,
-		Email: &email,
-		Password: string(hashedPassword),
+		FirstName:    data.FirstName,
+		LastName:     data.LastName,
+		Username:     data.Username,
+		Email:        &email,
+		Password:     string(hashedPassword),
 		MobileNumber: data.MobileNumber,
 	}
 
 	user, err := u.queries.CreateUser(ctx, params)
 	if err != nil {
+		slog.Error("database error", "error", err)
 		return dbsqlc.User{}, err
 	}
 
