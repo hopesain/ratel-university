@@ -3,7 +3,7 @@ package users
 import (
 	"context"
 	"errors"
-	"log/slog"
+	"fmt"
 	"net/http"
 
 	"github.com/hopesain/ratel-university/internal/database"
@@ -41,22 +41,35 @@ func (u *UsersService) CreateUserService(ctx context.Context, data CreateUserReq
 
 	user, err := u.queries.CreateUser(ctx, params)
 	if err != nil {
-		var SqliteErr sqlite3.Error
+		var sqlError sqlite3.Error
 
-		if errors.As(err, &SqliteErr) {
-			if SqliteErr.Code == sqlite3.ErrConstraint {
-				sqlErr := database.SqliteError{
-					StatusCode:     409,
-					Message:        "I am bad guy",
-					ErrDescription: err,
+		if errors.As(err, &sqlError) {
+			switch sqlError.ExtendedCode {
+
+			case sqlite3.ErrConstraintUnique, sqlite3.ErrConstraintPrimaryKey:
+
+				field := database.UniqueField(sqlError.Error())
+
+				message := fmt.Sprintf("%s already taken", field)
+
+				return dbsqlc.User{}, &database.SqliteError{
+					StatusCode: http.StatusConflict,
+					Message:    message,
+					Field:      field,
+					Err:        err,
 				}
 
-				return dbsqlc.User{}, &sqlErr
+			case sqlite3.ErrConstraintNotNull:
+				return dbsqlc.User{}, &database.SqliteError{
+					StatusCode: http.StatusBadRequest,
+					Message:    "missing required field",
+					Err:        err,
+				}
 			}
 		}
 
-		slog.Error("database error", "error", err)
 		return dbsqlc.User{}, err
+
 	}
 
 	return user, nil
