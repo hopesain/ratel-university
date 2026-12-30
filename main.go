@@ -7,6 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/hopesain/ratel-university/internal/config"
+	"github.com/hopesain/ratel-university/internal/database/dbsqlc"
 	"github.com/hopesain/ratel-university/internal/users"
 	"github.com/pressly/goose/v3"
 
@@ -46,9 +47,15 @@ func main() {
 
 	router := gin.Default()
 
-	router.POST("/users", users.CreateUserHandler)
-	router.GET("/users", users.ListUsersHandler)
-	router.GET("/users/:id", users.GetUserHandler)
+	queries := dbsqlc.New(db)
+
+	usersService := users.NewUsersServices(queries)
+
+	usersHandler := users.NewUsersHandler(usersService)
+
+	router.POST("/users", usersHandler.CreateUserHandler)
+	router.GET("/users", usersHandler.ListUsersHandler)
+	router.GET("/users/:id", usersHandler.GetUserHandler)
 	router.PATCH("/users/:id", users.UpdateUserHandler)
 	router.DELETE("/users/:id", users.DeleteUserHandler)
 	router.POST("/users/bulk", users.BulkCreateUsersHandler)
