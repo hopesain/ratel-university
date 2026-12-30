@@ -3,7 +3,7 @@
 hide circle
 skinparam linetype ortho
 
-title Ratel University ERP — Entity Relationship Diagram
+title Ratel University ERD — Entity Relationship Diagram
 
 entity users {
   * id : INTEGER <<PK>>
