@@ -2,10 +2,13 @@ package users
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"net/http"
 
+	"github.com/hopesain/ratel-university/internal/database"
 	"github.com/hopesain/ratel-university/internal/database/dbsqlc"
+	"github.com/mattn/go-sqlite3"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -38,6 +41,20 @@ func (u *UsersService) CreateUserService(ctx context.Context, data CreateUserReq
 
 	user, err := u.queries.CreateUser(ctx, params)
 	if err != nil {
+		var SqliteErr sqlite3.Error
+
+		if errors.As(err, &SqliteErr) {
+			if SqliteErr.Code == sqlite3.ErrConstraint {
+				sqlErr := database.SqliteError{
+					StatusCode:     409,
+					Message:        "I am bad guy",
+					ErrDescription: err,
+				}
+
+				return dbsqlc.User{}, &sqlErr
+			}
+		}
+
 		slog.Error("database error", "error", err)
 		return dbsqlc.User{}, err
 	}

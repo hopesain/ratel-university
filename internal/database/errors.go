@@ -1,33 +1,15 @@
 package database
 
-import (
-	"database/sql"
-	"errors"
-	"fmt"
-)
-
-type ErrorKind string
-
-const (
-	ErrNotFound   ErrorKind = "not_found"
-	ErrConstraint ErrorKind = "constraint"
-	ErrConflict   ErrorKind = "conflict"
-)
-
-type DatabaseError struct {
-	Kind  string
-	Field string
-	Error error
+type SqliteError struct {
+	StatusCode     int    // StutusCode = 409
+	Message        string // Email already taken or username already taken
+	ErrDescription error  // UNIQUE constraint failed: users.username
 }
 
-func MapDBError(err error) error {
-	if err == nil {
-		return err
-	}
+func (s *SqliteError) Error() string {
+	return s.Message
+}
 
-	if errors.Is(err, sql.ErrNoRows) {
-		return fmt.Errorf("%w: %v", ErrNotFound, err)
-	}
-
-	return nil
+func (s *SqliteError) Unwrap() error {
+	return s.ErrDescription
 }
