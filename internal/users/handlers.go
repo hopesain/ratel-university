@@ -42,35 +42,19 @@ func (u *UsersHandler) CreateUserHandler(ctx *gin.Context) {
 		var sqliteErr *database.SqliteError
 		if errors.As(err, &sqliteErr) {
 			ctx.JSON(sqliteErr.StatusCode, Error{
-				Success: false,
-				Message: sqliteErr.Message,
+				Success:          false,
+				Message:          sqliteErr.Message,
 				DeveloperMessage: sqliteErr.Err.Error(),
 			})
 			return
 		}
-		
+
 		ctx.JSON(http.StatusInternalServerError, Error{
 			Success:          false,
 			Message:          "failed to create user",
 			DeveloperMessage: err.Error(),
 		})
 		return
-	}
-
-	var email string
-	var lastLoginAt string
-	var deletedAt string
-
-	if user.Email != nil {
-		email = *user.Email
-	}
-
-	if user.LastLoginAt != nil {
-		lastLoginAt = *user.LastLoginAt
-	}
-
-	if user.DeletedAt != nil {
-		deletedAt = *user.DeletedAt
 	}
 
 	response := CreateUserResponse{
@@ -80,13 +64,13 @@ func (u *UsersHandler) CreateUserHandler(ctx *gin.Context) {
 			FirstName:    user.FirstName,
 			LastName:     user.LastName,
 			Username:     user.Username,
-			Email:        email,
+			Email:        user.Email,
 			MobileNumber: user.MobileNumber,
 			IsActive:     user.IsActive,
-			LastLoginAt:  lastLoginAt,
+			LastLoginAt:  user.LastLoginAt,
 			CreatedAt:    user.CreatedAt,
 			UpdatedAt:    user.UpdatedAt,
-			DeletedAt:    deletedAt,
+			DeletedAt:    user.DeletedAt,
 		},
 	}
 
@@ -94,9 +78,17 @@ func (u *UsersHandler) CreateUserHandler(ctx *gin.Context) {
 
 }
 
-func ListUsersHandler(ctx *gin.Context) {
-	response := ListUsersService()
-	ctx.JSON(http.StatusOK, response)
+func (u *UsersHandler) ListUsersHandler(ctx *gin.Context) {
+	_, err := u.usersService.ListUsersService(ctx)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, Error{
+			Success:          false,
+			Message:          "failed to load users",
+			DeveloperMessage: err.Error(),
+		})
+		return
+	}
+
 }
 
 func GetUserHandler(ctx *gin.Context) {

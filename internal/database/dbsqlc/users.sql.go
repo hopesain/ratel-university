@@ -16,12 +16,12 @@ RETURNING id, first_name, last_name, username, email, password, mobile_number, i
 `
 
 type CreateUserParams struct {
-	FirstName    string  `json:"first_name"`
-	LastName     string  `json:"last_name"`
-	Username     string  `json:"username"`
-	Email        *string `json:"email"`
-	Password     string  `json:"password"`
-	MobileNumber string  `json:"mobile_number"`
+	FirstName    string `json:"first_name"`
+	LastName     string `json:"last_name"`
+	Username     string `json:"username"`
+	Email        string `json:"email"`
+	Password     string `json:"password"`
+	MobileNumber string `json:"mobile_number"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {

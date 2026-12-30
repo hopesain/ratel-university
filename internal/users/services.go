@@ -28,13 +28,11 @@ func (u *UsersService) CreateUserService(ctx context.Context, data CreateUserReq
 		return dbsqlc.User{}, err
 	}
 
-	email := data.Email
-
 	params := dbsqlc.CreateUserParams{
 		FirstName:    data.FirstName,
 		LastName:     data.LastName,
 		Username:     data.Username,
-		Email:        &email,
+		Email:        data.Email,
 		Password:     string(hashedPassword),
 		MobileNumber: data.MobileNumber,
 	}
@@ -75,40 +73,19 @@ func (u *UsersService) CreateUserService(ctx context.Context, data CreateUserReq
 	return user, nil
 }
 
-func ListUsersService() ListUsersResponse {
-	return ListUsersResponse{
-		Success:          true,
-		Status:           http.StatusOK,
-		Message:          "Users retrieved successfully",
-		DeveloperMessage: "ListUsersService executed successfully",
-		Data: []User{
-			{
-				ID:        1,
-				FirstName: "John",
-				LastName:  "Banda",
-				Username:  "johnbanda",
-				Email:     "john.banda@example.com",
-				IsActive:  true,
-				CreatedAt: "2026-01-15T08:00:00Z",
-			},
-			{
-				ID:        2,
-				FirstName: "Mary",
-				LastName:  "Phiri",
-				Username:  "maryphiri",
-				Email:     "mary.phiri@example.com",
-				IsActive:  true,
-				CreatedAt: "2026-02-10T09:00:00Z",
-			},
-		},
+func (u *UsersService) ListUsersService(ctx context.Context) ([]dbsqlc.User, error) {
+	users, err := u.queries.ListUsers(ctx)
+
+	if err != nil {
+		return nil, err
 	}
 
+	return users, nil
 }
 
 func GetUserService() GetUserResponse {
 	return GetUserResponse{
 		Success:          true,
-		Status:           http.StatusOK,
 		Message:          "User retrieved successfully",
 		DeveloperMessage: "User retrieved successfully",
 		Data: User{

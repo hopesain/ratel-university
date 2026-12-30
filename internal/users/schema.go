@@ -32,7 +32,6 @@ type CreateUserResponse struct {
 
 type ListUsersResponse struct {
 	Success          bool   `json:"success"`
-	Status           int    `json:"status"`
 	Message          string `json:"message"`
 	DeveloperMessage string `json:"developer_message"`
 	Data             []User `json:"data"`
@@ -40,7 +39,6 @@ type ListUsersResponse struct {
 
 type GetUserResponse struct {
 	Success          bool   `json:"success"`
-	Status           int    `json:"status"`
 	Message          string `json:"message"`
 	DeveloperMessage string `json:"developer_message"`
 	Data             User   `json:"data"`
@@ -52,7 +50,6 @@ type UpdateUserResponse struct{}
 
 type DeleteUserResponse struct {
 	Success          bool   `json:"success"`
-	Status           int    `json:"status"`
 	Message          string `json:"message"`
 	DeveloperMessage string `json:"developer_message"`
 }

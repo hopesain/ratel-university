@@ -5,16 +5,16 @@
 package dbsqlc
 
 type User struct {
-	ID           int64   `json:"id"`
-	FirstName    string  `json:"first_name"`
-	LastName     string  `json:"last_name"`
-	Username     string  `json:"username"`
-	Email        *string `json:"email"`
-	Password     string  `json:"password"`
-	MobileNumber string  `json:"mobile_number"`
-	IsActive     bool    `json:"is_active"`
-	LastLoginAt  *string `json:"last_login_at"`
-	CreatedAt    string  `json:"created_at"`
-	UpdatedAt    string  `json:"updated_at"`
-	DeletedAt    *string `json:"deleted_at"`
+	ID           int64  `json:"id"`
+	FirstName    string `json:"first_name"`
+	LastName     string `json:"last_name"`
+	Username     string `json:"username"`
+	Email        string `json:"email"`
+	Password     string `json:"password"`
+	MobileNumber string `json:"mobile_number"`
+	IsActive     bool   `json:"is_active"`
+	LastLoginAt  string `json:"last_login_at"`
+	CreatedAt    string `json:"created_at"`
+	UpdatedAt    string `json:"updated_at"`
+	DeletedAt    string `json:"deleted_at"`
 }
