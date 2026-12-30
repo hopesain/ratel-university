@@ -2,6 +2,7 @@ package users
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"net/http"
@@ -87,27 +88,22 @@ func (u *UsersService) ListUsersService(ctx context.Context) ([]User, error) {
 	return users, nil
 }
 
-func GetUserService() GetUserResponse {
-	return GetUserResponse{
-		Success:          true,
-		Message:          "User retrieved successfully",
-		DeveloperMessage: "User retrieved successfully",
-		Data: User{
-			ID:           1,
-			FirstName:    "John",
-			LastName:     "Banda",
-			Username:     "johnbanda",
-			Email:        "john.banda@example.com",
-			Password:     "",
-			MobileNumber: "+265991234567",
-			IsActive:     true,
-			LastLoginAt:  "2026-12-27T14:30:00Z",
-			CreatedAt:    "2026-01-15T08:00:00Z",
-			UpdatedAt:    "2026-12-27T14:30:00Z",
-			DeletedAt:    "",
-		},
+func (u *UsersService) GetUserService(ctx context.Context, id int64) (User, error) {
+	dbUser, err := u.queries.GetUser(ctx, id)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return User{}, &database.SqliteError{
+			StatusCode: http.StatusNotFound,
+			Message: "user not found",
+			Err: err,
+		}
 	}
 
+	if err != nil {
+		return User{}, err
+	}
+
+	return ToUser(dbUser), nil
 }
 
 func UpdateUserService() {

@@ -55,7 +55,7 @@ func main() {
 
 	router.POST("/users", usersHandler.CreateUserHandler)
 	router.GET("/users", usersHandler.ListUsersHandler)
-	router.GET("/users/:id", users.GetUserHandler)
+	router.GET("/users/:id", usersHandler.GetUserHandler)
 	router.PATCH("/users/:id", users.UpdateUserHandler)
 	router.DELETE("/users/:id", users.DeleteUserHandler)
 	router.POST("/users/bulk", users.BulkCreateUsersHandler)

@@ -3,6 +3,7 @@ package users
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/hopesain/ratel-university/internal/database"
@@ -100,8 +101,57 @@ func (u *UsersHandler) ListUsersHandler(ctx *gin.Context) {
 
 }
 
-func GetUserHandler(ctx *gin.Context) {
-	response := GetUserService()
+func (u *UsersHandler) GetUserHandler(ctx *gin.Context) {
+	id, err := strconv.ParseInt(ctx.Param("id"), 10, 64)
+	
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, Error{
+			Success:          false,
+			Message:          "failed to retrieve the user",
+			DeveloperMessage: err.Error(),
+		})
+		return
+	}
+
+	if id <= 0 {
+		ctx.JSON(http.StatusBadRequest, Error{
+			Success:          false,
+			Message:          "user id cannot be negative or zero",
+			DeveloperMessage: "user id cannot be negative or zero",
+		})
+
+		return
+	}
+
+	user, err := u.usersService.GetUserService(ctx, id)
+
+	if err != nil {
+		var sqliteErr *database.SqliteError
+		if errors.As(err, &sqliteErr) {
+			ctx.JSON(sqliteErr.StatusCode, Error{
+				Success:          false,
+				Message:          sqliteErr.Message,
+				DeveloperMessage: sqliteErr.Err.Error(),
+			})
+			return
+		}
+
+		ctx.JSON(http.StatusInternalServerError, Error{
+			Success:          false,
+			Message:          "failed to create user",
+			DeveloperMessage: err.Error(),
+		})
+		return
+
+	}
+
+	response := GetUserResponse{
+		Success:          true,
+		Message:          "user retrieved successfully",
+		DeveloperMessage: "user retrieved successfully",
+		Data:             user,
+	}
+
 	ctx.JSON(http.StatusOK, response)
 }
 
