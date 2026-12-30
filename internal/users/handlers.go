@@ -1,9 +1,11 @@
 package users
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/hopesain/ratel-university/internal/database"
 )
 
 type UsersHandler struct {
@@ -18,7 +20,6 @@ func NewUsersHandler(usersService *UsersService) *UsersHandler {
 
 type Error struct {
 	Success          bool   `json:"success"`
-	Code             string `json:"code"`
 	Message          string `json:"message"`
 	DeveloperMessage string `json:"developer_message"`
 }
@@ -30,7 +31,6 @@ func (u *UsersHandler) CreateUserHandler(ctx *gin.Context) {
 		developerMessage := err.Error()
 		ctx.JSON(http.StatusBadRequest, Error{
 			Success:          false,
-			Code:             "BAD_REQUEST",
 			Message:          "invalid request",
 			DeveloperMessage: developerMessage,
 		})
@@ -39,9 +39,18 @@ func (u *UsersHandler) CreateUserHandler(ctx *gin.Context) {
 
 	user, err := u.usersService.CreateUserService(ctx.Request.Context(), request)
 	if err != nil {
+		var sqliteErr *database.SqliteError
+		if errors.As(err, &sqliteErr) {
+			ctx.JSON(sqliteErr.StatusCode, Error{
+				Success: false,
+				Message: sqliteErr.Message,
+				DeveloperMessage: sqliteErr.Err.Error(),
+			})
+			return
+		}
+		
 		ctx.JSON(http.StatusInternalServerError, Error{
 			Success:          false,
-			Code:             "INTERNAL_SERVER_ERROR",
 			Message:          "failed to create user",
 			DeveloperMessage: err.Error(),
 		})
