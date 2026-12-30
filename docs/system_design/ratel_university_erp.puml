@@ -1,0 +1,132 @@
+@startuml ratel-university-erp
+' ERD in crow's foot notation
+hide circle
+skinparam linetype ortho
+
+title Ratel University ERD — Entity Relationship Diagram
+
+entity users {
+  * id : INTEGER <<PK>>
+  --
+  * username : TEXT <<unique>>
+  * email : TEXT <<unique>>
+  * password : TEXT
+  * is_active : BOOLEAN
+  last_login_at : TEXT
+  created_at : TEXT
+  updated_at : TEXT
+  deleted_at : TEXT
+}
+
+entity faculties {
+  * id : INTEGER <<PK>>
+  --
+  * name : TEXT
+  created_at : TEXT
+  updated_at : TEXT
+}
+
+entity departments {
+  * id : INTEGER <<PK>>
+  --
+  * faculty_id : INTEGER <<FK>>
+  * name : TEXT
+  created_at : TEXT
+  updated_at : TEXT
+}
+
+entity programs {
+  * id : INTEGER <<PK>>
+  --
+  * department_id : INTEGER <<FK>>
+  * name : TEXT
+  * code : TEXT
+  * degree_level : TEXT
+  duration : TEXT
+  created_at : TEXT
+  updated_at : TEXT
+}
+
+entity courses {
+  * id : INTEGER <<PK>>
+  --
+  * department_id : INTEGER <<FK>>
+  * name : TEXT
+  * code : TEXT
+  * credit_hours : INTEGER
+  created_at : TEXT
+  updated_at : TEXT
+}
+
+entity students {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK, unique>>
+  * program_id : INTEGER <<FK>>
+  * student_number : TEXT <<unique>>
+  academic_status : TEXT
+  image_path : TEXT
+  created_at : TEXT
+  updated_at : TEXT
+}
+
+entity lecturers {
+  * id : INTEGER <<PK>>
+  --
+  * user_id : INTEGER <<FK, unique>>
+  * department_id : INTEGER <<FK>>
+  * staff_number : TEXT <<unique>>
+  academic_rank : TEXT
+  employment_type : TEXT
+  created_at : TEXT
+  updated_at : TEXT
+}
+
+entity articles {
+  * id : INTEGER <<PK>>
+  --
+  * department_id : INTEGER <<FK>>
+  * title : TEXT
+  summary : TEXT
+  * filepath : TEXT
+  publisher_id : INTEGER <<FK>>
+  published_date : TEXT
+  created_at : TEXT
+  updated_at : TEXT
+  deleted_at : TEXT
+}
+
+entity article_authors {
+  * article_id : INTEGER <<FK, PK>>
+  * user_id : INTEGER <<FK, PK>>
+  --
+  * author_order : INTEGER
+  note: user must have role student|lecturer (trigger-enforced)
+}
+
+entity publishers {
+  * id : INTEGER <<PK>>
+  --
+  * name : TEXT
+  city : TEXT
+  country : TEXT
+  created_at : TEXT
+  updated_at : TEXT
+}
+
+' --- relationships (crow's foot) ---
+faculties ||--o{ departments : has
+departments ||--o{ courses : offers
+departments ||--o{ lecturers : employs
+departments ||--o{ articles : publishes
+programs }o--o{ courses : contains
+programs ||--o{ students : enrolled_in
+
+users ||--o| students : profile
+users ||--o| lecturers : profile
+
+articles }o--o| publishers : published_by
+articles ||--o{ article_authors : has
+users ||--o{ article_authors : authors
+
+@enduml
