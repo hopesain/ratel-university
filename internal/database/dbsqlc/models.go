@@ -4,6 +4,21 @@
 
 package dbsqlc
 
+type Department struct {
+	ID        int64  `json:"id"`
+	Name      string `json:"name"`
+	FacultyID int64  `json:"faculty_id"`
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
+}
+
+type Faculty struct {
+	ID        int64  `json:"id"`
+	Name      string `json:"name"`
+	UpdatedAt string `json:"updated_at"`
+	CreatedAt string `json:"created_at"`
+}
+
 type User struct {
 	ID           int64  `json:"id"`
 	FirstName    string `json:"first_name"`
