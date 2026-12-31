@@ -113,3 +113,36 @@ func (q *Queries) ListDepartments(ctx context.Context) ([]ListDepartmentsRow, er
 	}
 	return items, nil
 }
+
+const listDepartmentsByFaculty = `-- name: ListDepartmentsByFaculty :many
+SELECT id, name, faculty_id, created_at, updated_at FROM departments WHERE faculty_id = ? ORDER BY created_at DESC, id DESC
+`
+
+func (q *Queries) ListDepartmentsByFaculty(ctx context.Context, facultyID int64) ([]Department, error) {
+	rows, err := q.db.QueryContext(ctx, listDepartmentsByFaculty, facultyID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Department
+	for rows.Next() {
+		var i Department
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.FacultyID,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

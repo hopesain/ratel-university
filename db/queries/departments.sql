@@ -13,3 +13,6 @@ WHERE departments.id = ? LIMIT 1;
 
 -- name: DeleteDepartment :exec
 DELETE FROM departments WHERE id = ?;
+
+-- name: ListDepartmentsByFaculty :many
+SELECT * FROM departments WHERE faculty_id = ? ORDER BY created_at DESC, id DESC;
