@@ -93,7 +93,30 @@ func (d *DepartmentsService) ListDepartmentsService(ctx context.Context) ([]Depa
 
 }
 
-// func (d *DepartmentsService) ListDepartmentsByFacultyService(ctx context.Context, facultyID int64)
+func (d *DepartmentsService) ListDepartmentsByFacultyService(ctx context.Context, facultyID int64) ([]Department, error) {
+	dbDepartments, err := d.queries.ListDepartmentsByFaculty(ctx, facultyID)
+	if err != nil {
+		return nil, err
+	}
+
+	departments := make([]Department, 0, len(dbDepartments))
+	for _, dbDepartment := range dbDepartments {
+		departments = append(departments, Department{
+			ID:   int(dbDepartment.ID),
+			Name: dbDepartment.Name,
+			Faculty: faculties.Faculty{
+				ID:        int(dbDepartment.FacultyID),
+				Name:      dbDepartment.FacultyName,
+				CreatedAt: dbDepartment.FacultyCreatedAt,
+				UpdatedAt: dbDepartment.FacultyUpdatedAt,
+			},
+			CreatedAt: dbDepartment.CreatedAt,
+			UpdatedAt: dbDepartment.UpdatedAt,
+		})
+	}
+
+	return departments, nil
+}
 
 func (d *DepartmentsService) GetDepartmentService(ctx context.Context, id int64) (Department, error) {
 	dbDepartment, err := d.queries.GetDepartment(ctx, id)

@@ -70,6 +70,51 @@ func (d *DepartmentsHandler) CreateDepartmentHandler(ctx *gin.Context) {
 }
 
 func (d *DepartmentsHandler) ListDepartmentsHandler(ctx *gin.Context) {
+	faculty_id := ctx.Query("faculty_id")
+	if faculty_id != "" {
+		facultyID, err := strconv.ParseInt(faculty_id, 10, 64)
+
+		if err != nil {
+			ctx.JSON(http.StatusBadRequest, Error{
+				Success:          false,
+				Message:          "failed to retrieve the department",
+				DeveloperMessage: err.Error(),
+			})
+			return
+		}
+
+		if facultyID <= 0 {
+			ctx.JSON(http.StatusBadRequest, Error{
+				Success:          false,
+				Message:          "department id cannot be negative or zero",
+				DeveloperMessage: "department id cannot be negative or zero",
+			})
+
+			return
+		}
+
+		departments, err := d.departmentsService.ListDepartmentsByFacultyService(ctx, facultyID)
+		if err != nil {
+			ctx.JSON(http.StatusInternalServerError, Error{
+				Success:          false,
+				Message:          "failed to retrieve departments",
+				DeveloperMessage: err.Error(),
+			})
+			return
+		}
+
+		response := ListDepartmentsResponse{
+			Success:          true,
+			Message:          "departments retrieved successfully",
+			DeveloperMessage: "departments retrieved successfully",
+			Data:             departments,
+		}
+
+		ctx.JSON(http.StatusOK, response)
+
+		return
+	}
+
 	departments, err := d.departmentsService.ListDepartmentsService(ctx)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, Error{
