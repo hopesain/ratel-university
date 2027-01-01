@@ -65,3 +65,4 @@ This generates the corresponding type-safe Go code based on the queries and data
 - [Goose and SQLc](https://pressly.github.io/goose/blog/2024/goose-sqlc/)
 - [SQLite Data Types](https://www.sqlite.org/datatype3.html)
 - [Database Migrations in Go: A Beginner's Guide](https://hemanth101.medium.com/database-migrations-in-go-a-beginners-guide-to-goose-and-postgresql-0663de57aa7d)
+- [SQLite Documentation from Coddy Docs](https://coddy.tech/docs/sqlite)
