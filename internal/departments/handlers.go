@@ -69,7 +69,26 @@ func (d *DepartmentsHandler) CreateDepartmentHandler(ctx *gin.Context) {
 
 }
 
-// func (d *DepartmentsHandler) ListDepartmentsHandler(ctx *gin.Context) {}
+func (d *DepartmentsHandler) ListDepartmentsHandler(ctx *gin.Context) {
+	departments, err := d.departmentsService.ListDepartmentsService(ctx)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, Error{
+			Success:          false,
+			Message:          "failed to retrieve departments",
+			DeveloperMessage: err.Error(),
+		})
+		return
+	}
+
+	response := ListDepartmentsResponse{
+		Success:          true,
+		Message:          "departments retrieved successfully",
+		DeveloperMessage: "departments retrieved successfully",
+		Data:             departments,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+}
 
 func (d *DepartmentsHandler) GetDepartmentHandler(ctx *gin.Context) {
 	id, err := strconv.ParseInt(ctx.Param("id"), 10, 64)

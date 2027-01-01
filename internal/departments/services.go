@@ -67,7 +67,31 @@ func (d *DepartmentsService) CreateDepartmentService(ctx context.Context, data C
 	return department, nil
 }
 
-// func (d *DepartmentsService) ListDepartmentsService(ctx context.Context)
+func (d *DepartmentsService) ListDepartmentsService(ctx context.Context) ([]Department, error) {
+	dbDepartments, err := d.queries.ListDepartments(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	departments := make([]Department, 0, len(dbDepartments))
+	for _, dbDepartment := range dbDepartments {
+		departments = append(departments, Department{
+			ID:   int(dbDepartment.ID),
+			Name: dbDepartment.Name,
+			Faculty: faculties.Faculty{
+				ID:        int(dbDepartment.FacultyID),
+				Name:      dbDepartment.FacultyName,
+				CreatedAt: dbDepartment.FacultyCreatedAt,
+				UpdatedAt: dbDepartment.FacultyUpdatedAt,
+			},
+			CreatedAt: dbDepartment.CreatedAt,
+			UpdatedAt: dbDepartment.UpdatedAt,
+		})
+	}
+
+	return departments, nil
+
+}
 
 // func (d *DepartmentsService) ListDepartmentsByFacultyService(ctx context.Context, facultyID int64)
 

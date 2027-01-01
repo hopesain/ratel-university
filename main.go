@@ -71,7 +71,7 @@ func main() {
 	departmentsService := departments.NewDepartmentsService(queries)
 	departmentsHandler := departments.NewDepartmentsHandler(departmentsService)
 	router.POST("/departments", departmentsHandler.CreateDepartmentHandler)
-	// router.GET("/departments", departmentsHandler.ListDepartmentsHandler)
+	router.GET("/departments", departmentsHandler.ListDepartmentsHandler)
 	router.GET("/departments/:id", departmentsHandler.GetDepartmentHandler)
 	// router.DELETE("/faculties/:id", departmentsHandler.DeleteDepartmentHandler)
 
