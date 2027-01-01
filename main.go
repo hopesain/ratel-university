@@ -8,6 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/hopesain/ratel-university/internal/config"
 	"github.com/hopesain/ratel-university/internal/database/dbsqlc"
+	"github.com/hopesain/ratel-university/internal/departments"
 	"github.com/hopesain/ratel-university/internal/faculties"
 	"github.com/hopesain/ratel-university/internal/users"
 	"github.com/pressly/goose/v3"
@@ -66,6 +67,13 @@ func main() {
 	router.GET("/faculties", facultiesHandler.ListFacultiesHandler)
 	router.GET("/faculties/:id", facultiesHandler.GetFacultyHandler)
 	router.DELETE("/faculties/:id", facultiesHandler.DeleteFacultyHandler)
+
+	departmentsService := departments.NewDepartmentsService(queries)
+	departmentsHandler := departments.NewDepartmentsHandler(departmentsService)
+	router.POST("/departments", departmentsHandler.CreateDepartmentHandler)
+	// router.GET("/departments", departmentsHandler.ListDepartmentsHandler)
+	// router.GET("/departments/:id", departmentsHandler.GetDepartmentHandler)
+	// router.DELETE("/faculties/:id", departmentsHandler.DeleteDepartmentHandler)
 
 	router.Run()
 
