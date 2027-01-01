@@ -189,11 +189,11 @@ func (f *FacultiesHandler) DeleteFacultyHandler(ctx *gin.Context) {
 	}
 
 	response := Error{
-		Success: true,
-		Message: "faculty deleted successfully",
+		Success:          true,
+		Message:          "faculty deleted successfully",
 		DeveloperMessage: "faculty deleted successfully",
 	}
 
-	ctx.JSON(http.StatusNoContent, response)
+	ctx.JSON(http.StatusOK, response)
 
 }
