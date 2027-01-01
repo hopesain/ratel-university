@@ -40,6 +40,16 @@ func (f *FacultiesHandler) CreateFacultyHandler(ctx *gin.Context) {
 
 	faculty, err := f.facultiesService.CreateFacultyService(ctx, request)
 	if err != nil {
+		var sqliteErr *database.SqliteError
+		if errors.As(err, &sqliteErr) {
+			ctx.JSON(sqliteErr.StatusCode, Error{
+				Success:          false,
+				Message:          sqliteErr.Message,
+				DeveloperMessage: sqliteErr.Err.Error(),
+			})
+			return
+		}
+
 		ctx.JSON(http.StatusInternalServerError, Error{
 			Success:          false,
 			Message:          "failed to create faculty",
@@ -127,11 +137,11 @@ func (f *FacultiesHandler) GetFacultyHandler(ctx *gin.Context) {
 	}
 
 	response := GetFacultyResponse{
-		Success: true,
-		Message: "faculty retrieved successfully",
+		Success:          true,
+		Message:          "faculty retrieved successfully",
 		DeveloperMessage: "faculty retrieved successfully",
-		Data: faculty,
+		Data:             faculty,
 	}
 
-	ctx.JSON(http.StatusOK, response )
+	ctx.JSON(http.StatusOK, response)
 }

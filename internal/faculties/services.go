@@ -4,10 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/hopesain/ratel-university/internal/database"
 	"github.com/hopesain/ratel-university/internal/database/dbsqlc"
+	"github.com/mattn/go-sqlite3"
 )
 
 type FacultiesService struct {
@@ -23,9 +25,37 @@ func NewFacultiesService(queries *dbsqlc.Queries) *FacultiesService {
 func (f *FacultiesService) CreateFacultyService(ctx context.Context, data CreateFacultyRequest) (dbsqlc.Faculty, error) {
 	faculty, err := f.queries.CreateFaculty(ctx, data.Name)
 	if err != nil {
+		var sqlError sqlite3.Error
+
+		if errors.As(err, &sqlError) {
+			switch sqlError.ExtendedCode {
+
+			case sqlite3.ErrConstraintUnique, sqlite3.ErrConstraintPrimaryKey:
+
+				field := database.UniqueField(sqlError.Error())
+
+				message := fmt.Sprintf("%s already taken", field)
+
+				return dbsqlc.Faculty{}, &database.SqliteError{
+					StatusCode: http.StatusConflict,
+					Message:    message,
+					Field:      field,
+					Err:        err,
+				}
+
+			case sqlite3.ErrConstraintNotNull:
+				return dbsqlc.Faculty{}, &database.SqliteError{
+					StatusCode: http.StatusBadRequest,
+					Message:    "missing required field",
+					Err:        err,
+				}
+			}
+		}
+
 		return dbsqlc.Faculty{}, err
 
 	}
+	
 	return faculty, nil
 }
 
