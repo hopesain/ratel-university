@@ -145,3 +145,55 @@ func (f *FacultiesHandler) GetFacultyHandler(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, response)
 }
+
+func (f *FacultiesHandler) DeleteFacultyHandler(ctx *gin.Context) {
+	id, err := strconv.ParseInt(ctx.Param("id"), 10, 64)
+
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, Error{
+			Success:          false,
+			Message:          "failed to retrieve the faculty",
+			DeveloperMessage: err.Error(),
+		})
+		return
+	}
+
+	if id <= 0 {
+		ctx.JSON(http.StatusBadRequest, Error{
+			Success:          false,
+			Message:          "faculty id cannot be negative or zero",
+			DeveloperMessage: "faculty id cannot be negative or zero",
+		})
+
+		return
+	}
+
+	err = f.facultiesService.DeleteFacultyService(ctx, id)
+	if err != nil {
+		var sqliteErr *database.SqliteError
+		if errors.As(err, &sqliteErr) {
+			ctx.JSON(sqliteErr.StatusCode, Error{
+				Success:          false,
+				Message:          sqliteErr.Message,
+				DeveloperMessage: sqliteErr.Err.Error(),
+			})
+			return
+		}
+
+		ctx.JSON(http.StatusInternalServerError, Error{
+			Success:          false,
+			Message:          "failed to delete faculty",
+			DeveloperMessage: err.Error(),
+		})
+		return
+	}
+
+	response := Error{
+		Success: true,
+		Message: "faculty deleted successfully",
+		DeveloperMessage: "faculty deleted successfully",
+	}
+
+	ctx.JSON(http.StatusNoContent, response)
+
+}

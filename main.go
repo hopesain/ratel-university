@@ -65,6 +65,7 @@ func main() {
 	router.POST("/faculties", facultiesHandler.CreateFacultyHandler)
 	router.GET("/faculties", facultiesHandler.ListFacultiesHandler)
 	router.GET("/faculties/:id", facultiesHandler.GetFacultyHandler)
+	router.DELETE("/faculties/:id", facultiesHandler.DeleteFacultyHandler)
 
 	router.Run()
 

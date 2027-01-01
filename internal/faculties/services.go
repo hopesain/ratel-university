@@ -55,7 +55,7 @@ func (f *FacultiesService) CreateFacultyService(ctx context.Context, data Create
 		return dbsqlc.Faculty{}, err
 
 	}
-	
+
 	return faculty, nil
 }
 
@@ -90,10 +90,10 @@ func (f *FacultiesService) GetFacultyService(ctx context.Context, id int64) (Fac
 	return ToFaculty(dbFaculty), nil
 }
 
-func (f *FacultiesService) DeleteFacultyService(ctx context.Context, id int64) (bool, error) {
+func (f *FacultiesService) DeleteFacultyService(ctx context.Context, id int64) error {
 	err := f.queries.DeleteFaculty(ctx, id)
 	if errors.Is(err, sql.ErrNoRows) {
-		return false, &database.SqliteError{
+		return &database.SqliteError{
 			StatusCode: http.StatusNotFound,
 			Message:    "faculty not found",
 			Err:        err,
@@ -101,8 +101,8 @@ func (f *FacultiesService) DeleteFacultyService(ctx context.Context, id int64) (
 	}
 
 	if err != nil {
-		return false, err
+		return err
 	}
 
-	return true, nil
+	return nil
 }
