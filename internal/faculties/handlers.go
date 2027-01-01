@@ -130,7 +130,7 @@ func (f *FacultiesHandler) GetFacultyHandler(ctx *gin.Context) {
 
 		ctx.JSON(http.StatusInternalServerError, Error{
 			Success:          false,
-			Message:          "failed to create faculty",
+			Message:          "failed to retrieve faculty",
 			DeveloperMessage: err.Error(),
 		})
 		return

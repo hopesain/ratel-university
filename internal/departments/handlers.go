@@ -3,10 +3,10 @@ package departments
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/hopesain/ratel-university/internal/database"
-	"github.com/hopesain/ratel-university/internal/faculties"
 )
 
 type DepartmentsHandler struct {
@@ -62,15 +62,7 @@ func (d *DepartmentsHandler) CreateDepartmentHandler(ctx *gin.Context) {
 		Success:          true,
 		Message:          "department created successfully",
 		DeveloperMessage: "department created successfully",
-		Data: Department{
-			ID:   int(department.ID),
-			Name: department.Name,
-			Faculty: faculties.Faculty{
-				ID: int(department.FacultyID),
-			},
-			CreatedAt: department.CreatedAt,
-			UpdatedAt: department.UpdatedAt,
-		},
+		Data:             department,
 	}
 
 	ctx.JSON(http.StatusCreated, response)
@@ -79,6 +71,56 @@ func (d *DepartmentsHandler) CreateDepartmentHandler(ctx *gin.Context) {
 
 // func (d *DepartmentsHandler) ListDepartmentsHandler(ctx *gin.Context) {}
 
-// func (d *DepartmentsHandler) GetDepartmentHandler(ctx *gin.Context)
+func (d *DepartmentsHandler) GetDepartmentHandler(ctx *gin.Context) {
+	id, err := strconv.ParseInt(ctx.Param("id"), 10, 64)
+
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, Error{
+			Success:          false,
+			Message:          "failed to retrieve the department",
+			DeveloperMessage: err.Error(),
+		})
+		return
+	}
+
+	if id <= 0 {
+		ctx.JSON(http.StatusBadRequest, Error{
+			Success:          false,
+			Message:          "department id cannot be negative or zero",
+			DeveloperMessage: "department id cannot be negative or zero",
+		})
+
+		return
+	}
+
+	department, err := d.departmentsService.GetDepartmentService(ctx, id)
+	if err != nil {
+		var sqliteErr *database.SqliteError
+		if errors.As(err, &sqliteErr) {
+			ctx.JSON(sqliteErr.StatusCode, Error{
+				Success:          false,
+				Message:          sqliteErr.Message,
+				DeveloperMessage: sqliteErr.Err.Error(),
+			})
+			return
+		}
+
+		ctx.JSON(http.StatusInternalServerError, Error{
+			Success:          false,
+			Message:          "failed to retrieve faculty",
+			DeveloperMessage: err.Error(),
+		})
+		return
+	}
+
+	response := GetFacultyResponse{
+		Success:          true,
+		Message:          "faculty retrieved successfully",
+		DeveloperMessage: "faculty retrieved successfully",
+		Data:             department,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+}
 
 // func (d *DepartmentsHandler) DeleteDepartmentHandler(ctx *gin.Context)

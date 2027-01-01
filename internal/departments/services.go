@@ -2,12 +2,14 @@ package departments
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"net/http"
 
 	"github.com/hopesain/ratel-university/internal/database"
 	"github.com/hopesain/ratel-university/internal/database/dbsqlc"
+	"github.com/hopesain/ratel-university/internal/faculties"
 	"github.com/mattn/go-sqlite3"
 )
 
@@ -21,7 +23,7 @@ func NewDepartmentsService(queries *dbsqlc.Queries) *DepartmentsService {
 	}
 }
 
-func (d *DepartmentsService) CreateDepartmentService(ctx context.Context, data CreateDepartmentRequest) (dbsqlc.Department, error) {
+func (d *DepartmentsService) CreateDepartmentService(ctx context.Context, data CreateDepartmentRequest) (Department, error) {
 	dbDepartment, err := d.queries.CreateDepartment(ctx, dbsqlc.CreateDepartmentParams{
 		Name:      data.Name,
 		FacultyID: data.FacultyID,
@@ -38,7 +40,7 @@ func (d *DepartmentsService) CreateDepartmentService(ctx context.Context, data C
 
 				message := fmt.Sprintf("%s already taken", field)
 
-				return dbsqlc.Department{}, &database.SqliteError{
+				return Department{}, &database.SqliteError{
 					StatusCode: http.StatusConflict,
 					Message:    message,
 					Field:      field,
@@ -46,7 +48,7 @@ func (d *DepartmentsService) CreateDepartmentService(ctx context.Context, data C
 				}
 
 			case sqlite3.ErrConstraintNotNull:
-				return dbsqlc.Department{}, &database.SqliteError{
+				return Department{}, &database.SqliteError{
 					StatusCode: http.StatusBadRequest,
 					Message:    "missing required field",
 					Err:        err,
@@ -54,16 +56,48 @@ func (d *DepartmentsService) CreateDepartmentService(ctx context.Context, data C
 			}
 		}
 
-		return dbsqlc.Department{}, err
+		return Department{}, err
 	}
 
-	return dbDepartment, nil
+	department, err := d.GetDepartmentService(ctx, dbDepartment.ID)
+	if err != nil {
+		return Department{}, err
+	}
+
+	return department, nil
 }
 
 // func (d *DepartmentsService) ListDepartmentsService(ctx context.Context)
 
 // func (d *DepartmentsService) ListDepartmentsByFacultyService(ctx context.Context, facultyID int64)
 
-// func (d *DepartmentsService) GetDepartmentService(ctx context.Context, id int64)
+func (d *DepartmentsService) GetDepartmentService(ctx context.Context, id int64) (Department, error) {
+	dbDepartment, err := d.queries.GetDepartment(ctx, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Department{}, &database.SqliteError{
+			StatusCode: http.StatusNotFound,
+			Message:    "faculty not found",
+			Err:        err,
+		}
+	}
+
+	if err != nil {
+		return Department{}, err
+	}
+
+	return Department{
+		ID:   int(dbDepartment.ID),
+		Name: dbDepartment.Name,
+		Faculty: faculties.Faculty{
+			ID:        int(dbDepartment.FacultyID),
+			Name:      dbDepartment.FacultyName,
+			CreatedAt: dbDepartment.FacultyCreatedAt,
+			UpdatedAt: dbDepartment.FacultyUpdatedAt,
+		},
+		CreatedAt: dbDepartment.CreatedAt,
+		UpdatedAt: dbDepartment.UpdatedAt,
+	}, nil
+
+}
 
 // func (d *DepartmentsService) DeleteDepartmentService(ctx context.Context, id int64)
