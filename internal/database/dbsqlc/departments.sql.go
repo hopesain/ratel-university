@@ -44,19 +44,22 @@ func (q *Queries) DeleteDepartment(ctx context.Context, id int64) (int64, error)
 }
 
 const getDepartment = `-- name: GetDepartment :one
-SELECT departments.id, departments.name, departments.faculty_id, departments.created_at, departments.updated_at, faculties.name AS faculty_name FROM departments
+SELECT departments.id, departments.name, departments.faculty_id, departments.created_at, departments.updated_at, faculties.name AS faculty_name, faculties.created_at AS faculty_created_at, faculties.updated_at AS faculty_updated_at
+FROM departments
 INNER JOIN faculties ON departments.faculty_id = faculties.id
 WHERE departments.id = ? 
 LIMIT 1
 `
 
 type GetDepartmentRow struct {
-	ID          int64  `json:"id"`
-	Name        string `json:"name"`
-	FacultyID   int64  `json:"faculty_id"`
-	CreatedAt   string `json:"created_at"`
-	UpdatedAt   string `json:"updated_at"`
-	FacultyName string `json:"faculty_name"`
+	ID               int64  `json:"id"`
+	Name             string `json:"name"`
+	FacultyID        int64  `json:"faculty_id"`
+	CreatedAt        string `json:"created_at"`
+	UpdatedAt        string `json:"updated_at"`
+	FacultyName      string `json:"faculty_name"`
+	FacultyCreatedAt string `json:"faculty_created_at"`
+	FacultyUpdatedAt string `json:"faculty_updated_at"`
 }
 
 func (q *Queries) GetDepartment(ctx context.Context, id int64) (GetDepartmentRow, error) {
@@ -69,23 +72,28 @@ func (q *Queries) GetDepartment(ctx context.Context, id int64) (GetDepartmentRow
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.FacultyName,
+		&i.FacultyCreatedAt,
+		&i.FacultyUpdatedAt,
 	)
 	return i, err
 }
 
 const listDepartments = `-- name: ListDepartments :many
-SELECT departments.id, departments.name, departments.faculty_id, departments.created_at, departments.updated_at, faculties.name AS faculty_name FROM departments 
+SELECT departments.id, departments.name, departments.faculty_id, departments.created_at, departments.updated_at, faculties.name AS faculty_name, faculties.created_at AS faculty_created_at, faculties.updated_at AS faculty_updated_at
+FROM departments
 INNER JOIN faculties ON departments.faculty_id = faculties.id 
 ORDER BY departments.created_at DESC, departments.id DESC
 `
 
 type ListDepartmentsRow struct {
-	ID          int64  `json:"id"`
-	Name        string `json:"name"`
-	FacultyID   int64  `json:"faculty_id"`
-	CreatedAt   string `json:"created_at"`
-	UpdatedAt   string `json:"updated_at"`
-	FacultyName string `json:"faculty_name"`
+	ID               int64  `json:"id"`
+	Name             string `json:"name"`
+	FacultyID        int64  `json:"faculty_id"`
+	CreatedAt        string `json:"created_at"`
+	UpdatedAt        string `json:"updated_at"`
+	FacultyName      string `json:"faculty_name"`
+	FacultyCreatedAt string `json:"faculty_created_at"`
+	FacultyUpdatedAt string `json:"faculty_updated_at"`
 }
 
 func (q *Queries) ListDepartments(ctx context.Context) ([]ListDepartmentsRow, error) {
@@ -104,6 +112,8 @@ func (q *Queries) ListDepartments(ctx context.Context) ([]ListDepartmentsRow, er
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.FacultyName,
+			&i.FacultyCreatedAt,
+			&i.FacultyUpdatedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -119,19 +129,22 @@ func (q *Queries) ListDepartments(ctx context.Context) ([]ListDepartmentsRow, er
 }
 
 const listDepartmentsByFaculty = `-- name: ListDepartmentsByFaculty :many
-SELECT departments.id, departments.name, departments.faculty_id, departments.created_at, departments.updated_at, faculties.name AS faculty_name FROM departments 
+SELECT departments.id, departments.name, departments.faculty_id, departments.created_at, departments.updated_at, faculties.name AS faculty_name, faculties.created_at AS faculty_created_at, faculties.updated_at AS faculty_updated_at
+FROM departments 
 INNER JOIN faculties ON departments.faculty_id = faculties.id
 WHERE departments.faculty_id = ? 
 ORDER BY departments.created_at DESC, departments.id DESC
 `
 
 type ListDepartmentsByFacultyRow struct {
-	ID          int64  `json:"id"`
-	Name        string `json:"name"`
-	FacultyID   int64  `json:"faculty_id"`
-	CreatedAt   string `json:"created_at"`
-	UpdatedAt   string `json:"updated_at"`
-	FacultyName string `json:"faculty_name"`
+	ID               int64  `json:"id"`
+	Name             string `json:"name"`
+	FacultyID        int64  `json:"faculty_id"`
+	CreatedAt        string `json:"created_at"`
+	UpdatedAt        string `json:"updated_at"`
+	FacultyName      string `json:"faculty_name"`
+	FacultyCreatedAt string `json:"faculty_created_at"`
+	FacultyUpdatedAt string `json:"faculty_updated_at"`
 }
 
 func (q *Queries) ListDepartmentsByFaculty(ctx context.Context, facultyID int64) ([]ListDepartmentsByFacultyRow, error) {
@@ -150,6 +163,8 @@ func (q *Queries) ListDepartmentsByFaculty(ctx context.Context, facultyID int64)
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.FacultyName,
+			&i.FacultyCreatedAt,
+			&i.FacultyUpdatedAt,
 		); err != nil {
 			return nil, err
 		}
