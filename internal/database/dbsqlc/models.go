@@ -19,6 +19,17 @@ type Faculty struct {
 	CreatedAt string `json:"created_at"`
 }
 
+type Lecturer struct {
+	ID             int64  `json:"id"`
+	StaffNumber    int64  `json:"staff_number"`
+	UserID         int64  `json:"user_id"`
+	DepartmentID   int64  `json:"department_id"`
+	AcademicRank   string `json:"academic_rank"`
+	EmploymentType string `json:"employment_type"`
+	CreatedAt      string `json:"created_at"`
+	UpdatedAt      string `json:"updated_at"`
+}
+
 type User struct {
 	ID           int64  `json:"id"`
 	FirstName    string `json:"first_name"`
