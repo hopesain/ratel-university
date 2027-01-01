@@ -31,19 +31,23 @@ func (q *Queries) CreateDepartment(ctx context.Context, arg CreateDepartmentPara
 	return i, err
 }
 
-const deleteDepartment = `-- name: DeleteDepartment :exec
+const deleteDepartment = `-- name: DeleteDepartment :execrows
 DELETE FROM departments WHERE id = ?
 `
 
-func (q *Queries) DeleteDepartment(ctx context.Context, id int64) error {
-	_, err := q.db.ExecContext(ctx, deleteDepartment, id)
-	return err
+func (q *Queries) DeleteDepartment(ctx context.Context, id int64) (int64, error) {
+	result, err := q.db.ExecContext(ctx, deleteDepartment, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const getDepartment = `-- name: GetDepartment :one
 SELECT departments.id, departments.name, departments.faculty_id, departments.created_at, departments.updated_at, faculties.name AS faculty_name FROM departments
 INNER JOIN faculties ON departments.faculty_id = faculties.id
-WHERE departments.id = ? LIMIT 1
+WHERE departments.id = ? 
+LIMIT 1
 `
 
 type GetDepartmentRow struct {
@@ -115,24 +119,37 @@ func (q *Queries) ListDepartments(ctx context.Context) ([]ListDepartmentsRow, er
 }
 
 const listDepartmentsByFaculty = `-- name: ListDepartmentsByFaculty :many
-SELECT id, name, faculty_id, created_at, updated_at FROM departments WHERE faculty_id = ? ORDER BY created_at DESC, id DESC
+SELECT departments.id, departments.name, departments.faculty_id, departments.created_at, departments.updated_at, faculties.name AS faculty_name FROM departments 
+INNER JOIN faculties ON departments.faculty_id = faculties.id
+WHERE departments.faculty_id = ? 
+ORDER BY departments.created_at DESC, departments.id DESC
 `
 
-func (q *Queries) ListDepartmentsByFaculty(ctx context.Context, facultyID int64) ([]Department, error) {
+type ListDepartmentsByFacultyRow struct {
+	ID          int64  `json:"id"`
+	Name        string `json:"name"`
+	FacultyID   int64  `json:"faculty_id"`
+	CreatedAt   string `json:"created_at"`
+	UpdatedAt   string `json:"updated_at"`
+	FacultyName string `json:"faculty_name"`
+}
+
+func (q *Queries) ListDepartmentsByFaculty(ctx context.Context, facultyID int64) ([]ListDepartmentsByFacultyRow, error) {
 	rows, err := q.db.QueryContext(ctx, listDepartmentsByFaculty, facultyID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	var items []Department
+	var items []ListDepartmentsByFacultyRow
 	for rows.Next() {
-		var i Department
+		var i ListDepartmentsByFacultyRow
 		if err := rows.Scan(
 			&i.ID,
 			&i.Name,
 			&i.FacultyID,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.FacultyName,
 		); err != nil {
 			return nil, err
 		}
