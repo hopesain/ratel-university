@@ -107,16 +107,16 @@ func (d *DepartmentsHandler) GetDepartmentHandler(ctx *gin.Context) {
 
 		ctx.JSON(http.StatusInternalServerError, Error{
 			Success:          false,
-			Message:          "failed to retrieve faculty",
+			Message:          "failed to retrieve department",
 			DeveloperMessage: err.Error(),
 		})
 		return
 	}
 
-	response := GetFacultyResponse{
+	response := GetDepartmentResponse{
 		Success:          true,
-		Message:          "faculty retrieved successfully",
-		DeveloperMessage: "faculty retrieved successfully",
+		Message:          "department retrieved successfully",
+		DeveloperMessage: "department retrieved successfully",
 		Data:             department,
 	}
 

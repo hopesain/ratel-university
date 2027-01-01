@@ -48,14 +48,14 @@ type CreateDepartmentResponse struct {
 	Data             Department `json:"data"`
 }
 
-type ListFacultiesResponse struct {
+type ListDepartmentsResponse struct {
 	Success          bool         `json:"success"`
 	Message          string       `json:"message"`
 	DeveloperMessage string       `json:"developer_message"`
 	Data             []Department `json:"data"`
 }
 
-type GetFacultyResponse struct {
+type GetDepartmentResponse struct {
 	Success          bool       `json:"success"`
 	Message          string     `json:"message"`
 	DeveloperMessage string     `json:"developer_message"`
