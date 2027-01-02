@@ -11,7 +11,6 @@ Make sure the following tools are installed on your machine:
 1. **Go:** v1.26.5 or higher.
 2. **Goose:** For database migrations.
 3. **SQLc:** For generating type-safe Go code from SQL queries.
-4. **SQLite:** The database engine used by this project.
 
 ## Migrations & Queries
 
