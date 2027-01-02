@@ -10,6 +10,7 @@ import (
 	"github.com/hopesain/ratel-university/internal/database/dbsqlc"
 	"github.com/hopesain/ratel-university/internal/departments"
 	"github.com/hopesain/ratel-university/internal/faculties"
+	"github.com/hopesain/ratel-university/internal/publishers"
 	"github.com/hopesain/ratel-university/internal/users"
 	"github.com/pressly/goose/v3"
 
@@ -74,6 +75,13 @@ func main() {
 	router.GET("/departments", departmentsHandler.ListDepartmentsHandler)
 	router.GET("/departments/:id", departmentsHandler.GetDepartmentHandler)
 	router.DELETE("/departments/:id", departmentsHandler.DeleteDepartmentHandler)
+
+	publishersService := publishers.NewPublishersService(queries)
+	publishersHandler := publishers.NewPublishersHandler(publishersService)
+	router.POST("/publishers", publishersHandler.CreatePublisherHandler)
+	router.GET("/publishers", publishersHandler.ListPublishersHandler)
+	router.GET("/publishers/:id", publishersHandler.GetPublisherHandler)
+	router.DELETE("/publishers/:id", publishersHandler.DeletePublisherHandler)
 
 	router.Run()
 
