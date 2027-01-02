@@ -73,7 +73,7 @@ func main() {
 	router.POST("/departments", departmentsHandler.CreateDepartmentHandler)
 	router.GET("/departments", departmentsHandler.ListDepartmentsHandler)
 	router.GET("/departments/:id", departmentsHandler.GetDepartmentHandler)
-	// router.DELETE("/faculties/:id", departmentsHandler.DeleteDepartmentHandler)
+	router.DELETE("/departments/:id", departmentsHandler.DeleteDepartmentHandler)
 
 	router.Run()
 

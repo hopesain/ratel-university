@@ -147,4 +147,11 @@ func (d *DepartmentsService) GetDepartmentService(ctx context.Context, id int64)
 
 }
 
-// func (d *DepartmentsService) DeleteDepartmentService(ctx context.Context, id int64)
+func (d *DepartmentsService) DeleteDepartmentService(ctx context.Context, id int64) (int, error) {
+	rows, err := d.queries.DeleteDepartment(ctx, id)
+	if err != nil {
+		return 0, err
+	}
+
+	return int(rows), nil
+}

@@ -187,4 +187,50 @@ func (d *DepartmentsHandler) GetDepartmentHandler(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, response)
 }
 
-// func (d *DepartmentsHandler) DeleteDepartmentHandler(ctx *gin.Context)
+func (d *DepartmentsHandler) DeleteDepartmentHandler(ctx *gin.Context) {
+	id, err := strconv.ParseInt(ctx.Param("id"), 10, 64)
+
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, Error{
+			Success:          false,
+			Message:          "failed to retrieve the department",
+			DeveloperMessage: err.Error(),
+		})
+		return
+	}
+
+	if id <= 0 {
+		ctx.JSON(http.StatusBadRequest, Error{
+			Success:          false,
+			Message:          "department id cannot be negative or zero",
+			DeveloperMessage: "department id cannot be negative or zero",
+		})
+
+		return
+	}
+
+	rows, err := d.departmentsService.DeleteDepartmentService(ctx, id)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, Error{
+			Success:          false,
+			Message:          "failed to retrieve department",
+			DeveloperMessage: err.Error(),
+		})
+		return
+	}
+
+	if rows == 0 {
+		ctx.JSON(http.StatusNotFound, Error{
+			Success:          false,
+			Message:          "department not found",
+			DeveloperMessage: "department not found",
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, Error{
+		Success:          true,
+		Message:          "department deleted successfully",
+		DeveloperMessage: "department deleted successfully",
+	})
+}
